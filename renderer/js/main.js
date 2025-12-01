@@ -1,27 +1,3 @@
-// Check if electronAPI is available
-if (typeof window.electronAPI === 'undefined') {
-    console.error('electronAPI is not available. Make sure you are running in Electron.');
-    alert('This application must be run in Electron.');
-}
-
-const state = {
-    jobs: new Map(),
-    qualityPresets: [],
-    cookiesOptions: {},
-    activeTab: 'download',
-    searchQuery: '',
-    statusFilter: 'all',
-    typeFilter: 'all',
-    sortBy: 'date-desc',
-    selectedJobId: null,
-    selectedJobIds: new Set(),
-};
-
-// Store selected video IDs for playlist downloads
-let selectedVideoIds = new Set();
-let playlistVideosData = null;
-
-// Tab switching
 function switchTab(tabName) {
     state.activeTab = tabName;
     

@@ -16,6 +16,8 @@ function initSettings() {
       minimizeToTray: true,
       notifications: true,
       theme: 'dark', // 'dark', 'light', or 'auto'
+      concurrentDownloads: 4, // Number of concurrent downloads (1-6)
+      bandwidthLimit: null, // Bandwidth limit in KB/s (null = unlimited)
     }
   });
   
@@ -29,6 +31,8 @@ function initSettings() {
         minimizeToTray: settingsStore.get('minimizeToTray', true),
         notifications: settingsStore.get('notifications', true),
         theme: settingsStore.get('theme', 'dark'),
+        concurrentDownloads: settingsStore.get('concurrentDownloads', 4),
+        bandwidthLimit: settingsStore.get('bandwidthLimit', null),
       };
     },
     
@@ -132,7 +136,7 @@ function initSettings() {
         const settings = JSON.parse(fileContent);
         
         // Validate and merge settings
-        const validKeys = ['downloadDir', 'pythonPath', 'autoStart', 'minimizeToTray', 'notifications', 'theme'];
+        const validKeys = ['downloadDir', 'pythonPath', 'autoStart', 'minimizeToTray', 'notifications', 'theme', 'concurrentDownloads', 'bandwidthLimit'];
         const updates = {};
         validKeys.forEach(key => {
           if (settings[key] !== undefined) {

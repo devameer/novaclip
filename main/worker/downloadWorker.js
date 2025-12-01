@@ -13,13 +13,27 @@ class DownloadWorker extends EventEmitter {
         this.database = database;
         this.queueManager = queueManager;
         this.activeJobs = new Map(); // jobId -> process
-        this.maxConcurrency = workerConcurrency;
+        
+        // Get concurrency from settings or use default from config
+        const config = require('../utils/config');
+        this.maxConcurrency = config.workerConcurrency;
         this.running = false;
         
         // Setup queue listener
         this.queueManager.on('job:ready', (job) => {
             this.processJob(job);
         });
+    }
+    
+    // Method to update concurrency dynamically
+    updateConcurrency(newConcurrency) {
+        const config = require('../utils/config');
+        if (newConcurrency >= config.minConcurrency && newConcurrency <= config.maxConcurrency) {
+            this.maxConcurrency = newConcurrency;
+            logger.info(`Updated max concurrency to: ${this.maxConcurrency}`);
+            // Process queue in case we can now run more jobs
+            this.queueManager.processQueue();
+        }
     }
     
     async start() {

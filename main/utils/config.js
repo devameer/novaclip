@@ -391,7 +391,10 @@ module.exports = {
   cookiesOptions,
   checkFFmpeg,
   maxJobsRetained: 200,
-  workerConcurrency: 2,
+  workerConcurrency: 4, // Increased from 2 to 4 for better performance
+  maxConcurrency: 6, // Maximum allowed concurrent downloads
+  minConcurrency: 1, // Minimum allowed concurrent downloads
+  bandwidthLimit: null, // Default: no limit (in KB/s, null = unlimited)
   setGlobalSettings,
   clearPythonPathCache: () => { cachedPythonPath = null; },
 };
