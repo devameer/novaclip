@@ -1,0 +1,31 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+*.db
+*.db-shm
+*.db-wal
+.env
+.vscode/
+.idea/
+*.zip
+*.exe
+*.dmg
+*.AppImage
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+python-win/
+python-mac/
+python-linux/
+
+# App data
+downloads/
+cookies.txt
+

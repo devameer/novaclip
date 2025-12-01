@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Playlist Info - NovaClip</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* Page-specific styles - header and body now inherit from main styles.css */
+        * {
+            box-sizing: border-box;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.08);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #8A3DFF;
+            margin-bottom: 0.25rem;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+        }
+        .video-list {
+            max-height: 600px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+        .video-item {
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .video-thumbnail {
+            width: 120px;
+            height: 90px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .video-details {
+            flex: 1;
+        }
+        .video-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #e1e5ee;
+        }
+        .video-meta {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.6);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .hidden {
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .video-item {
+                flex-direction: column;
+            }
+            .video-thumbnail {
+                width: 100%;
+                height: auto;
+            }
+        }
+        /* Select styling */
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238A3DFF' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            padding-right: 2.5rem;
+            cursor: pointer;
+            background-color: rgba(11, 16, 26, 0.8);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #e1e5ee;
+        }
+        select:hover {
+            border-color: rgba(138, 61, 255, 0.3);
+            background-color: rgba(11, 16, 26, 0.9);
+        }
+        select:focus {
+            outline: 2px solid rgba(138, 61, 255, 0.45);
+            outline-offset: 2px;
+            border-color: #8A3DFF;
+            background-color: rgba(11, 16, 26, 1);
+        }
+        select option {
+            background: #1a1f2e;
+            color: #e1e5ee;
+        }
+        select option:hover {
+            background: rgba(138, 61, 255, 0.15);
+        }
+        select option:checked {
+            background: rgba(138, 61, 255, 0.25);
+            color: #8A3DFF;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <h1>
+                <img src="../assets/logo.png" alt="NovaClip Logo">
+                <span>NovaClip</span>
+            </h1>
+            <nav class="navbar">
+                <a href="../index.html" class="nav-item">
+                    <span>📥</span>
+                    <span>Downloader</span>
+                </a>
+                <a href="#" class="nav-item active">
+                    <span>📊</span>
+                    <span>Playlist Info</span>
+                </a>
+                <a href="downloads.html" class="nav-item">
+                    <span>📂</span>
+                    <span>Downloads Manager</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span>⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Input Section -->
+        <div class="panel">
+            <h2>Enter YouTube Playlist URL</h2>
+            <label for="playlistUrl">Playlist URL</label>
+            <input type="url" id="playlistUrl" placeholder="https://www.youtube.com/playlist?list=..." />
+            <div class="helper" style="margin-top: 0.5rem; color: #4ade80;">
+                ⚡ Fast mode enabled - Analysis completes in seconds! Views and likes data not included for speed.
+            </div>
+            <button id="analyzeBtn" class="submit">🔍 Analyze Playlist</button>
+        </div>
+
+        <!-- Stats Section -->
+        <div id="statsSection" class="panel hidden">
+            <h2>Playlist Statistics</h2>
+            <div id="playlistTitle" style="font-size: 1.2rem; margin-bottom: 1rem; color: #4ade80;"></div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="videoCount">0</div>
+                    <div class="stat-label">Videos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalDuration">0h 0m</div>
+                    <div class="stat-label">Total Duration</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgDuration">0m</div>
+                    <div class="stat-label">Avg Duration</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="channelName">-</div>
+                    <div class="stat-label">Channel</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Section -->
+        <div id="exportSection" class="panel hidden">
+            <h2>Export Playlist Data</h2>
+            
+            <label for="fileFormat">File Format</label>
+            <select id="fileFormat" style="appearance: none; background-image: url('data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 12 12\'%3E%3Cpath fill=\'%234ade80\' d=\'M6 9L1 4h10z\'/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2.5rem; cursor: pointer;">
+                <option value="json">JSON (.json)</option>
+                <option value="csv">CSV (.csv)</option>
+                <option value="text">Text (.txt)</option>
+            </select>
+
+            <h3 style="margin-top: 1.5rem; font-size: 1rem;">Select Items to Export</h3>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="export_title" checked>
+                    <label for="export_title">Title</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="export_thumbnail" checked>
+                    <label for="export_thumbnail">Thumbnail</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="export_channel" checked>
+                    <label for="export_channel">Channel Name</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="export_duration" checked>
+                    <label for="export_duration">Duration</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="export_duration_seconds">
+                    <label for="export_duration_seconds">Duration (Seconds)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="export_url" checked>
+                    <label for="export_url">Video URL</label>
+                </div>
+            </div>
+            <div class="helper" style="margin-top: 0.75rem; color: rgba(255,255,255,0.5);">
+                ℹ️ Fast mode: Views, Likes, Comments, Upload dates not available. For full details, use slower deep extraction.
+            </div>
+
+            <div class="button-group">
+                <button id="selectAllBtn" class="submit secondary">✓ Select All</button>
+                <button id="clearAllBtn" class="submit secondary">✗ Clear All</button>
+                <button id="exportBtn" class="submit">📥 Export</button>
+            </div>
+        </div>
+
+        <!-- Video List Section -->
+        <div id="videoListSection" class="panel hidden">
+            <h2>Videos in Playlist (<span id="videoListCount">0</span>)</h2>
+            <div id="videoList" class="video-list"></div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="panel hidden">
+            <div class="loading">
+                <div class="spinner"></div>
+                <div>Analyzing playlist...</div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/playlist.js"></script>
+</body>
+</html>
+

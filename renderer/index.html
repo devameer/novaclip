@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NovaClip</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <h1>
+                <img src="assets/logo.png" alt="NovaClip Logo">
+                <span>NovaClip</span>
+            </h1>
+            <nav class="navbar">
+                <a href="#" class="nav-item active" data-page="home">
+                    <span>📥</span>
+                    <span>Downloader</span>
+                </a>
+                <a href="#" class="nav-item" data-page="playlist-info">
+                    <span>📊</span>
+                    <span>Playlist Info</span>
+                </a>
+                <a href="#" class="nav-item" data-page="downloads">
+                    <span>📂</span>
+                    <span>Downloads Manager</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <span>⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="tab-navigation">
+            <div class="tab-nav-item active" data-tab="download">
+                📥 New Download
+            </div>
+            <div class="tab-nav-item" data-tab="dashboard">
+                📊 Dashboard
+            </div>
+            <div class="tab-nav-item" data-tab="jobs" id="jobsNavItem">
+                📋 Downloads list
+                <span class="badge" id="jobsBadge" style="display:none;">0</span>
+            </div>
+            <div class="tab-nav-item" data-tab="history">
+                📜 History
+            </div>
+            <div class="tab-nav-item" data-tab="bookmarks">
+                ⭐ Bookmarks
+            </div>
+            <div class="tab-nav-item" data-tab="manage">
+                ⚙️ Manage Downloads
+            </div>
+        </div>
+
+        <div class="main-container">
+            <section class="content" id="mainContent">
+                <!-- Download Tab -->
+                <div class="tab-content active" id="downloadTab">
+                    <div class="panel">
+                        <form id="jobForm">
+                            <label for="urlInput" style="font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-size: 1.2rem;">🎬</span>
+                                <span>YouTube URL</span>
+                            </label>
+                            <div style="position: relative;">
+                                <input type="url" id="urlInput" name="url" placeholder="Paste YouTube URL here (e.g., https://www.youtube.com/watch?v=…)" required>
+                                <div id="urlLoadingIndicator" style="display: none; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); pointer-events: none;">
+                                    <span style="display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(74, 222, 128, 0.3); border-top-color: #4ade80; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
+                                </div>
+                            </div>
+                            <div class="helper">The download runs in the background and continues even if you close this tab. The system will automatically detect if it's a playlist or single video.</div>
+
+                            <!-- Video/Playlist Preview Card -->
+                            <div id="urlPreviewCard" style="display: none; margin-top: 1.5rem;">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+
+                            <!-- Playlist Options -->
+                            <div id="playlistOptionsGroup" style="display:none; margin-top: 1.5rem;">
+                                <button type="button" id="selectVideosBtn" class="btn btn-small" style="width: 100%; background: rgba(96, 165, 250, 0.2); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.3); padding: 0.75rem; font-weight: 500; margin-bottom: 1rem;">
+                                    📋 Select Videos to Download
+                                </button>
+                                
+                                <div id="selectedVideosInfo" style="display: none; padding: 0.75rem; background: rgba(96, 165, 250, 0.1); border: 1px solid rgba(96, 165, 250, 0.2); border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; color: rgba(255,255,255,0.8);">
+                                    <span id="selectedVideosCount">0</span> video(s) selected
+                                </div>
+                                
+                                <div class="numbering-option-card">
+                                    <div class="numbering-header">
+                                        <div class="numbering-icon">🔢</div>
+                                        <div class="numbering-content">
+                                            <div class="numbering-title">Add numbering to filenames</div>
+                                            <div class="numbering-description">Automatically add index numbers to playlist files</div>
+                                        </div>
+                                        <label class="numbering-toggle">
+                                            <input type="checkbox" id="playlistNumberingToggle" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="numbering-preview" id="numberingPreview">
+                                        <div class="preview-label">Preview:</div>
+                                        <div class="preview-example">
+                                            <span class="preview-number">00001</span>
+                                            <span class="preview-separator"> - </span>
+                                            <span class="preview-title">Video Title.mp4</span>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="playlistNumbering" name="playlist_numbering" value="yes">
+                                </div>
+                            </div>
+                            
+                            <!-- Video Selection Modal -->
+                            <div id="videoSelectionModal" class="modal">
+                                <div class="modal-content" style="max-width: 800px; max-height: 90vh;">
+                                    <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <h2 style="margin: 0; font-size: 1.5rem;">Select Videos to Download</h2>
+                                        <button type="button" id="closeVideoModalBtn" style="background: transparent; border: none; color: rgba(255,255,255,0.7); font-size: 1.5rem; cursor: pointer; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'; this.style.color='#fff';" onmouseout="this.style.background='transparent'; this.style.color='rgba(255,255,255,0.7)';">
+                                            ×
+                                        </button>
+                                    </div>
+                                    
+                                    <div style="margin-bottom: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+                                        <button type="button" id="selectAllVideosBtn" class="btn btn-small" style="background: rgba(74, 222, 128, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3);">✓ Select All</button>
+                                        <button type="button" id="deselectAllVideosBtn" class="btn btn-small" style="background: rgba(148, 163, 184, 0.2); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3);">✗ Deselect All</button>
+                                        <div style="flex: 1;"></div>
+                                        <div style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">
+                                            <span id="modalSelectedCount">0</span> of <span id="modalTotalCount">0</span> selected
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="videoSelectionList" style="max-height: 60vh; overflow-y: auto; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 0.5rem;">
+                                        <!-- Videos will be populated here -->
+                                    </div>
+                                    
+                                    <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; justify-content: flex-end;">
+                                        <button type="button" id="cancelVideoSelectionBtn" class="btn btn-small" style="background: rgba(148, 163, 184, 0.2); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3);">Cancel</button>
+                                        <button type="button" id="confirmVideoSelectionBtn" class="btn btn-small" style="background: rgba(74, 222, 128, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3);">Confirm Selection</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <label style="margin-top: 1rem; display: block; margin-bottom: 0.75rem;">Quality preset</label>
+                            <div id="qualityOptions" class="quality-options">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+
+                            <button class="submit" type="submit" id="submitButton">Add to queue</button>
+
+                            <div id="formStatus" class="alert" style="display:none;"></div>
+                        </form>
+                        <div class="ffmpeg-warning" id="ffmpegWarning" style="display:none;">
+                            FFmpeg was not detected. Merging separate audio/video streams may fail; install FFmpeg to enable
+                            best quality downloads.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Tab -->
+                <div class="tab-content" id="dashboardTab">
+                    <div class="panel" style="max-width: 1000px;">
+                        <h2 style="margin-top: 0; margin-bottom: 1.5rem; font-size: 1.5rem;">Statistics Dashboard</h2>
+                        <div id="dashboardStats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                            <!-- Stats will be populated by JavaScript -->
+                        </div>
+                        <div id="dashboardChart" style="background: rgba(255,255,255,0.02); border-radius: 8px; padding: 1.5rem; height: 400px; position: relative;">
+                            <h3 style="margin-top: 0; margin-bottom: 1rem;">Download Activity</h3>
+                            <canvas id="activityChart" style="max-width: 100%;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jobs Tab -->
+                <div class="tab-content" id="jobsTab">
+                    <div class="panel" style="max-width: 1200px;">
+                        <h2 style="margin-top: 0; margin-bottom: 1.5rem; font-size: 1.5rem;">Downloads list</h2>
+                        
+                        <!-- Search and Filters Section -->
+                        <div style="background: rgba(255,255,255,0.02); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; border: 1px solid rgba(255,255,255,0.05);">
+                            <div style="display: grid; grid-template-columns: 1fr auto; gap: 1rem; margin-bottom: 1rem; align-items: center;">
+                                <input type="text" id="jobsSearchInput" placeholder="🔍 Search jobs by title or URL..." style="padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e1e5ee; font-size: 0.9rem; width: 100%; transition: all 0.2s;" onfocus="this.style.borderColor='rgba(74, 222, 128, 0.3)'; this.style.background='rgba(255,255,255,0.08)';" onblur="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.background='rgba(255,255,255,0.05)';">
+                                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                                    <select id="jobsStatusFilter" style="padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e1e5ee; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;" onfocus="this.style.borderColor='rgba(74, 222, 128, 0.3)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                                        <option value="all">All Status</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="running">Running</option>
+                                        <option value="completed">Completed</option>
+                                        <option value="failed">Failed</option>
+                                        <option value="paused">Paused</option>
+                                    </select>
+                                    <select id="jobsTypeFilter" style="padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e1e5ee; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;" onfocus="this.style.borderColor='rgba(74, 222, 128, 0.3)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                                        <option value="all">All Types</option>
+                                        <option value="single">Single Video</option>
+                                        <option value="playlist">Playlist</option>
+                                    </select>
+                                    <select id="jobsSortBy" style="padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e1e5ee; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;" onfocus="this.style.borderColor='rgba(74, 222, 128, 0.3)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                                        <option value="date-desc">Newest First</option>
+                                        <option value="date-asc">Oldest First</option>
+                                        <option value="title-asc">Title A-Z</option>
+                                        <option value="title-desc">Title Z-A</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Batch Actions -->
+                            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05);">
+                                <button id="selectAllJobs" class="btn btn-small" style="background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); padding: 0.625rem 1.25rem; font-weight: 500;">✓ Select All</button>
+                                <button id="deselectAllJobs" class="btn btn-small" style="background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); padding: 0.625rem 1.25rem; font-weight: 500;">✗ Deselect All</button>
+                                <div style="flex: 1;"></div>
+                                <button id="batchDelete" class="btn btn-small" style="background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); padding: 0.625rem 1.25rem; font-weight: 500; display: none;">🗑️ Delete Selected</button>
+                                <button id="batchCancel" class="btn btn-small" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); padding: 0.625rem 1.25rem; font-weight: 500; display: none;">❌ Cancel Selected</button>
+                                <button id="batchPause" class="btn btn-small" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); padding: 0.625rem 1.25rem; font-weight: 500; display: none;">⏸ Pause Selected</button>
+                                <button id="batchResume" class="btn btn-small" style="background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); padding: 0.625rem 1.25rem; font-weight: 500; display: none;">▶ Resume Selected</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Jobs List -->
+                        <div id="jobsListDetailed"></div>
+                        <div id="jobsEmptyDetailed" class="empty-state" style="padding: 3rem; text-align: center; color: rgba(255,255,255,0.5); font-size: 1rem;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+                            <div>No active jobs. Submit a download to get started.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Tab -->
+                <div class="tab-content" id="historyTab">
+                    <div class="panel" style="max-width: 900px;">
+                        <h2 style="margin-top: 0; margin-bottom: 1.5rem; font-size: 1.5rem;">Download History</h2>
+                        <div style="margin-bottom: 1rem;">
+                            <select id="historyFilter" style="padding: 0.5rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e1e5ee;">
+                                <option value="all">All Downloads</option>
+                                <option value="completed">Completed Only</option>
+                                <option value="failed">Failed Only</option>
+                            </select>
+                        </div>
+                        <div id="historyList"></div>
+                        <div id="historyEmpty" class="empty-state" style="padding: 2rem; text-align: center;">
+                            No download history yet.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bookmarks Tab -->
+                <div class="tab-content" id="bookmarksTab">
+                    <div class="panel" style="max-width: 900px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h2 style="margin: 0; font-size: 1.5rem;">Bookmarks</h2>
+                            <button id="addBookmarkBtn" class="btn btn-small" style="background: rgba(74, 222, 128, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3);">+ Add Bookmark</button>
+                        </div>
+                        <div id="bookmarksList"></div>
+                        <div id="bookmarksEmpty" class="empty-state" style="padding: 2rem; text-align: center;">
+                            No bookmarks yet. Add URLs to quickly download them later.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manage Tab -->
+                <div class="tab-content" id="manageTab">
+                    <div class="panel" style="max-width: 900px;">
+                        <h2 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.5rem;">Manage Downloads</h2>
+                        <p style="color: rgba(255,255,255,0.7); margin-bottom: 1.5rem;">
+                            View and manage all downloaded files, playlists, and completed jobs.
+                        </p>
+                        <button class="submit" id="openDownloadsBtn" style="display: inline-block; text-decoration: none; text-align: center;">
+                            📂 Open Downloads Manager
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; <span id="currentYear"></span> NovaClip. Built with Electron & Python.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
+

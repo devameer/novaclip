@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings - NovaClip</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* Page-specific styles - header and body now inherit from main styles.css */
+        * {
+            box-sizing: border-box;
+        }
+        .settings-section {
+            background: #1a1f2e;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .settings-section h2 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            color: #f1f5f9;
+            border-bottom: 2px solid rgba(138, 61, 255, 0.2);
+            padding-bottom: 0.75rem;
+        }
+        .setting-item {
+            margin-bottom: 1.5rem;
+        }
+        .setting-item:last-child {
+            margin-bottom: 0;
+        }
+        .setting-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .setting-label-text {
+            font-weight: 500;
+            color: rgba(255,255,255,0.9);
+        }
+        .setting-description {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+            margin-top: 0.25rem;
+        }
+        .path-display {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            word-break: break-all;
+            margin-top: 0.5rem;
+        }
+        .btn-select {
+            padding: 0.5rem 1rem;
+            background: rgba(138, 61, 255, 0.2);
+            color: #8A3DFF;
+            border: 1px solid rgba(138, 61, 255, 0.3);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn-select:hover {
+            background: rgba(138, 61, 255, 0.3);
+            border-color: #8A3DFF;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255,255,255,0.2);
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: #8A3DFF;
+        }
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        .info-box {
+            background: rgba(138, 61, 255, 0.1);
+            border: 1px solid rgba(138, 61, 255, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <h1>
+                <img src="../assets/logo.png" alt="NovaClip Logo">
+                <span>NovaClip</span>
+            </h1>
+            <nav class="navbar">
+                <a href="../index.html" class="nav-item">
+                    <span>📥</span>
+                    <span>Downloader</span>
+                </a>
+                <a href="playlist-info.html" class="nav-item">
+                    <span>📊</span>
+                    <span>Playlist Info</span>
+                </a>
+                <a href="downloads.html" class="nav-item">
+                    <span>📂</span>
+                    <span>Downloads Manager</span>
+                </a>
+                <a href="#" class="nav-item active">
+                    <span>⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="settings-section">
+            <h2>📁 Download Settings</h2>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>
+                        <div class="setting-label-text">Download Directory</div>
+                        <div class="setting-description">Choose where downloaded files will be saved</div>
+                    </div>
+                    <button class="btn-select" id="selectDirBtn">Browse</button>
+                </div>
+                <div class="path-display" id="downloadDirPath">Loading...</div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>🐍 Python Settings</h2>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>
+                        <div class="setting-label-text">Python Executable</div>
+                        <div class="setting-description">Select Python executable (leave empty for auto-detection)</div>
+                    </div>
+                    <button class="btn-select" id="selectPythonBtn">Browse</button>
+                </div>
+                <div class="path-display" id="pythonPath">Loading...</div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>🔔 Notifications</h2>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>
+                        <div class="setting-label-text">Enable Notifications</div>
+                        <div class="setting-description">Show desktop notifications when downloads complete</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="notificationsToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>⚙️ Application Settings</h2>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>
+                        <div class="setting-label-text">Minimize to Tray</div>
+                        <div class="setting-description">Keep app running in system tray when window is closed</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="minimizeToTrayToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>
+                        <div class="setting-label-text">Auto Start</div>
+                        <div class="setting-description">Start app automatically when system boots</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoStartToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>
+                        <div class="setting-label-text">Theme</div>
+                        <div class="setting-description">Choose between dark and light theme</div>
+                    </div>
+                    <select id="themeSelect" style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e1e5ee;">
+                        <option value="dark">Dark</option>
+                        <option value="light">Light</option>
+                        <option value="auto">Auto (System)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>💾 Backup & Restore</h2>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>
+                        <div class="setting-label-text">Export Settings</div>
+                        <div class="setting-description">Save your settings to a JSON file</div>
+                    </div>
+                    <button class="btn-select" id="exportSettingsBtn">Export</button>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div>
+                        <div class="setting-label-text">Import Settings</div>
+                        <div class="setting-description">Load settings from a JSON file</div>
+                    </div>
+                    <button class="btn-select" id="importSettingsBtn">Import</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>ℹ️ About</h2>
+            <div class="info-box">
+                <p><strong>YouTube Downloader</strong></p>
+                <p>Version 1.0.0</p>
+                <p>Built with Electron & Python</p>
+                <p style="margin-top: 0.75rem; color: rgba(255,255,255,0.5);">
+                    Download YouTube videos and playlists with ease.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/settings.js"></script>
+</body>
+</html>
+
